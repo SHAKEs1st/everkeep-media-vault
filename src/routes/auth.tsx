@@ -52,15 +52,15 @@ function AuthPage() {
     }
   }
 
-  async function oauth(provider: "google" | "lovable") {
-    const r = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
-    if (r.error) {
-      toast.error(r.error.message);
-      return;
+  async function oauth(provider: "google") {
+    const { error } = await supabase.auth.signInWithOAuth(provider, {
+      redirectTo: window.location.origin,
+    });
+    if (error) {
+      toast.error(error.message);
     }
-    if (r.redirected) return;
-    navigate({ to: "/library" });
   }
+
 
   return (
     <main className="flex min-h-screen items-center justify-center px-5">
