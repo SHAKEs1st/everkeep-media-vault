@@ -2,8 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
-import "@lovable.dev/cloud-auth-js/styles.css";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,15 +52,17 @@ function AuthPage() {
     }
   }
 
-  async function oauth(provider: "google" | "lovable") {
-    const r = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
-    if (r.error) {
-      toast.error(r.error.message);
-      return;
+  async function oauth(provider: "google") {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: window.location.origin },
+    });
+
+    if (error) {
+      toast.error(error.message);
     }
-    if (r.redirected) return;
-    navigate({ to: "/library" });
   }
+
 
   return (
     <main className="flex min-h-screen items-center justify-center px-5">
@@ -91,9 +91,7 @@ function AuthPage() {
         <div className="my-5 text-center text-xs text-muted-foreground">or</div>
         <div className="space-y-2">
           <Button variant="secondary" className="w-full" onClick={() => oauth("google")}>Continue with Google</Button>
-          <button type="button" className="lovable-auth-button w-full" onClick={() => oauth("lovable")}>
-            Continue with Lovable
-          </button>
+
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           {mode === "in" ? "No account?" : "Already have one?"}{" "}
