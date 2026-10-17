@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -21,6 +21,13 @@ function Library() {
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState<{ done: number; total: number } | null>(null);
   const [filter, setFilter] = useState<"all" | "photo" | "video">("all");
+  const { data: isAdmin } = useQuery({
+    queryKey: ["is-admin", user.id],
+    queryFn: async () => {
+      const { data } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
+      return !!data;
+    },
+  });
 
   const { data, isLoading } = useQuery({
     queryKey: ["media", user.id],
@@ -65,7 +72,12 @@ function Library() {
     <main className="mx-auto max-w-6xl px-4 py-6">
       <header className="flex items-center justify-between">
         <span className="font-display text-xl font-bold">Vault</span>
-        <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="mr-1 h-4 w-4" />Sign out</Button>
+        <div className="flex gap-1">
+          {isAdmin && (
+            <Button asChild variant="secondary" size="sm"><Link to="/vault-admin">Admin panel</Link></Button>
+          )}
+          <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="mr-1 h-4 w-4" />Sign out</Button>
+        </div>
       </header>
       <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
         <div>
