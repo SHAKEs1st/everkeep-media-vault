@@ -15,7 +15,7 @@ type Props = {
   index: number | null;
   onIndexChange: (index: number | null) => void;
   onDownload: (row: MediaRow) => void;
-  ownerLabel?: (row: MediaRow) => string | null;
+  ownerLabel?: ((row: MediaRow) => string | null) | undefined;
 };
 
 export function MediaLightbox({
