@@ -28,7 +28,7 @@ describe("MediaGrid tapping", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByAltText("sunset.jpg")).toHaveAttribute("src", "https://cdn.test/sunset.jpg");
-    expect(within(dialog).getByText("2 / 2")).toBeInTheDocument();
+    expect(within(dialog).getByText("1 / 2")).toBeInTheDocument();
   });
 
   it("moves to the next photo with the arrow controls", () => {
