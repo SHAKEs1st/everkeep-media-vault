@@ -1,0 +1,107 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
+import { toast } from "sonner";
+import { Upload, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { MediaGrid } from "@/components/MediaGrid";
+import { deleteMedia, downloadMedia, signedUrls, type MediaRow } from "@/lib/media";
+
+export const Route = createFileRoute("/_authenticated/library")({
+  head: () => ({ meta: [{ title: "My library — Vault" }, { name: "description", content: "Your private photos and videos." }] }),
+  component: Library,
+});
+
+function Library() {
+  const { user } = Route.useRouteContext();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const input = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState<{ done: number; total: number } | null>(null);
+  const [filter, setFilter] = useState<"all" | "photo" | "video">("all");
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["media", user.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("media").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+      if (error) throw error;
+      const rows = data as MediaRow[];
+      return { rows, urls: await signedUrls(rows) };
+    },
+  });
+
+  async function onFiles(files: FileList | null) {
+    if (!files?.length) return;
+    const list = Array.from(files).filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/"));
+    setUploading({ done: 0, total: list.length });
+    for (const [i, f] of list.entries()) {
+      const path = `${user.id}/${crypto.randomUUID()}-${f.name.replace(/[^\w.\-]/g, "_")}`;
+      const { error } = await supabase.storage.from("media").upload(path, f, { contentType: f.type });
+      if (error) { toast.error(`${f.name}: ${error.message}`); continue; }
+      await supabase.from("media").insert({
+        user_id: user.id, path, name: f.name, mime: f.type, size: f.size,
+        kind: f.type.startsWith("video/") ? "video" : "photo",
+      });
+      setUploading({ done: i + 1, total: list.length });
+    }
+    setUploading(null);
+    if (input.current) input.current.value = "";
+    qc.invalidateQueries({ queryKey: ["media", user.id] });
+    toast.success("Upload finished");
+  }
+
+  async function signOut() {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
+
+  const rows = (data?.rows ?? []).filter((r) => filter === "all" || r.kind === filter);
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-6">
+      <header className="flex items-center justify-between">
+        <span className="font-display text-xl font-bold">Vault</span>
+        <Button variant="ghost" size="sm" onClick={signOut}><LogOut className="mr-1 h-4 w-4" />Sign out</Button>
+      </header>
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-bold">Your library</h1>
+          <p className="text-sm text-muted-foreground">{data?.rows.length ?? 0} items · only you can see these</p>
+        </div>
+        <input ref={input} type="file" multiple accept="image/*,video/*" className="hidden" onChange={(e) => onFiles(e.target.files)} />
+        <Button onClick={() => input.current?.click()} disabled={!!uploading}><Upload className="mr-2 h-4 w-4" />Upload</Button>
+      </div>
+      {uploading && (
+        <div className="mt-4 rounded-xl border bg-card p-4">
+          <p className="mb-2 text-sm">Uploading {uploading.done}/{uploading.total} — large videos may take a while…</p>
+          <Progress value={(uploading.done / uploading.total) * 100} />
+        </div>
+      )}
+      <div className="mt-6 flex gap-2">
+        {(["all", "photo", "video"] as const).map((k) => (
+          <Button key={k} size="sm" variant={filter === k ? "default" : "secondary"} onClick={() => setFilter(k)}>
+            {k === "all" ? "All" : k === "photo" ? "Photos" : "Videos"}
+          </Button>
+        ))}
+      </div>
+      <div className="mt-5">
+        {isLoading ? <p className="text-muted-foreground">Loading…</p> : (
+          <MediaGrid
+            rows={rows}
+            urls={data?.urls ?? {}}
+            onDownload={(r) => downloadMedia(r).catch((e) => toast.error(e.message))}
+            onDelete={async (r) => {
+              if (!confirm(`Delete ${r.name}?`)) return;
+              await deleteMedia(r).catch((e) => toast.error(e.message));
+              qc.invalidateQueries({ queryKey: ["media", user.id] });
+            }}
+          />
+        )}
+      </div>
+    </main>
+  );
+}
