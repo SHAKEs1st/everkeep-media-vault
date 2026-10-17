@@ -56,7 +56,10 @@ function AuthPage() {
 
   async function oauth(provider: "google" | "lovable") {
     const r = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
-    if (r.error) return toast.error(r.error.message);
+    if (r.error) {
+      toast.error(r.error.message);
+      return;
+    }
     if (r.redirected) return;
     navigate({ to: "/library" });
   }
