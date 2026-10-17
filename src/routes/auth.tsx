@@ -53,9 +53,11 @@ function AuthPage() {
   }
 
   async function oauth(provider: "google") {
-    const { error } = await supabase.auth.signInWithOAuth(provider, {
-      redirectTo: window.location.origin,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: window.location.origin },
     });
+
     if (error) {
       toast.error(error.message);
     }
