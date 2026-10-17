@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -53,13 +54,22 @@ function AuthPage() {
   }
 
   async function oauth(provider: "google") {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: window.location.origin },
-    });
-
-    if (error) {
-      toast.error(error.message);
+    setBusy(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth(provider, {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        toast.error(result.error.message);
+        return;
+      }
+      if (result.redirected) return;
+      const { data } = await supabase.auth.getSession();
+      if (data.session) await navigate({ to: "/library" });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Google sign-in could not start. Please try again.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -90,7 +100,7 @@ function AuthPage() {
         </form>
         <div className="my-5 text-center text-xs text-muted-foreground">or</div>
         <div className="space-y-2">
-          <Button variant="secondary" className="w-full" onClick={() => oauth("google")}>Continue with Google</Button>
+          <Button variant="secondary" className="w-full" disabled={busy} onClick={() => oauth("google")}>Continue with Google</Button>
 
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">

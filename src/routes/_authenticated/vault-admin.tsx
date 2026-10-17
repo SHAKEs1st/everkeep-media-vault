@@ -10,7 +10,7 @@ import { deleteMedia, downloadMedia, formatSize, signedUrls, type MediaRow } fro
 import { deleteUser } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/vault-admin")({
-  head: () => ({ meta: [{ title: "Admin — Vault" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Admin — Vault" }, { name: "description", content: "Manage Vault users and stored media." }, { property: "og:title", content: "Admin — Vault" }, { property: "og:description", content: "Manage Vault users and stored media." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
     if (!data) throw redirect({ to: "/library" });
