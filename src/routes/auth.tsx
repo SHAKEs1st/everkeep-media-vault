@@ -89,9 +89,7 @@ function AuthPage() {
         <div className="my-5 text-center text-xs text-muted-foreground">or</div>
         <div className="space-y-2">
           <Button variant="secondary" className="w-full" onClick={() => oauth("google")}>Continue with Google</Button>
-          <button type="button" className="lovable-auth-button w-full" onClick={() => oauth("lovable")}>
-            Continue with Lovable
-          </button>
+
         </div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
           {mode === "in" ? "No account?" : "Already have one?"}{" "}
