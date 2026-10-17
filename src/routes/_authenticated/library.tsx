@@ -10,7 +10,7 @@ import { MediaGrid } from "@/components/MediaGrid";
 import { deleteMedia, downloadMedia, signedUrls, type MediaRow } from "@/lib/media";
 
 export const Route = createFileRoute("/_authenticated/library")({
-  head: () => ({ meta: [{ title: "My library — Vault" }, { name: "description", content: "Your private photos and videos." }] }),
+  head: () => ({ meta: [{ title: "My library — Vault" }, { name: "description", content: "Your private photos and videos." }, { property: "og:title", content: "My library — Vault" }, { property: "og:description", content: "Your private photos and videos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Library,
 });
 
