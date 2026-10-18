@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { MediaGrid } from "@/components/MediaGrid";
+import { PhotoAlbums } from "@/components/PhotoAlbums";
 import { deleteMedia, downloadMedia, signedUrls, type MediaRow } from "@/lib/media";
 import { filterMedia, setPhotoLiked, type MediaFilter } from "@/lib/photo-likes";
 
@@ -128,12 +129,13 @@ function Library() {
           </Button>
         ))}
       </div>
-      <div className="mt-5">
+      <PhotoAlbums userId={user.id} rows={rows}>{(albumRows, organize, albumKey) => <div className="mt-5">
         {likesError && <p role="alert" className="mb-3 text-sm text-destructive">Could not load liked photos. <Button variant="link" size="sm" onClick={() => qc.invalidateQueries({ queryKey: ["photo-likes", user.id] })}>Retry</Button></p>}
         {isLoading || (filter === "liked" && likesPending) ? <p className="text-muted-foreground">Loading…</p> : filter === "liked" && !rows.length && !likesError ? <p className="py-16 text-center text-muted-foreground">No liked photos yet.</p> : (
           <MediaGrid
-            key={filter}
-            rows={rows}
+            key={`${filter}-${albumKey}`}
+            rows={albumRows}
+            onOrganize={organize}
             urls={data?.urls ?? {}}
             likedIds={likedIds}
             onToggleLike={likesPending || likesError ? undefined : toggleLike}
@@ -143,10 +145,11 @@ function Library() {
               if (!confirm(`Delete ${r.name}?`)) return;
               await deleteMedia(r).catch((e) => toast.error(e.message));
               qc.invalidateQueries({ queryKey: ["media", user.id] });
+              qc.invalidateQueries({ queryKey: ["photo-albums", user.id] });
             }}
           />
         )}
-      </div>
+      </div>}</PhotoAlbums>
     </main>
   );
 }
