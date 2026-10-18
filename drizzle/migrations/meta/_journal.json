@@ -8,6 +8,13 @@
       "when": 1792275889862,
       "tag": "0000_media_app",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792282964312,
+      "tag": "0001_photo_likes",
+      "breakpoints": true
     }
   ]
 }
