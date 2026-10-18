@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      album_photos: {
+        Row: {
+          album_id: string
+          created_at: string
+          media_id: string
+          user_id: string
+        }
+        Insert: {
+          album_id: string
+          created_at?: string
+          media_id: string
+          user_id: string
+        }
+        Update: {
+          album_id?: string
+          created_at?: string
+          media_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "album_photos_album_id_user_id_fkey"
+            columns: ["album_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "albums"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "album_photos_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "media"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      albums: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       media: {
         Row: {
           created_at: string
