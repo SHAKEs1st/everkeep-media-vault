@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Download, Heart, Play, Trash2 } from "lucide-react";
+import { Download, FolderPlus, Heart, Play, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MediaLightbox } from "@/components/MediaLightbox";
 import { formatSize, type MediaRow } from "@/lib/media";
 
 export function MediaGrid({
-  rows, urls, onDownload, onDelete, owners, likedIds, onToggleLike, likingId,
+  rows, urls, onDownload, onDelete, owners, likedIds, onToggleLike, likingId, onOrganize,
 }: {
   rows: MediaRow[];
   urls: Record<string, string>;
@@ -15,6 +15,7 @@ export function MediaGrid({
   likedIds?: ReadonlySet<string> | undefined;
   onToggleLike?: ((r: MediaRow) => void) | undefined;
   likingId?: string | null | undefined;
+  onOrganize?: ((r: MediaRow) => void) | undefined;
 }) {
   const [open, setOpen] = useState<number | null>(null);
 
@@ -46,13 +47,14 @@ export function MediaGrid({
                 </span>
               )}
             </button>
-            <figcaption className="flex items-center gap-1 p-2">
-              <div className="min-w-0 flex-1">
+            <figcaption className="flex flex-wrap items-center gap-1 p-2">
+              <div className="min-w-0 w-full">
                 <p className="truncate text-xs font-medium">{r.name}</p>
                 <p className="truncate text-[11px] text-muted-foreground">
                   {formatSize(r.size)}{owners ? ` · ${owners[r.user_id] ?? "unknown"}` : ""}
                 </p>
               </div>
+              {r.kind === "photo" && onOrganize && <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" title="Choose albums" aria-label={`Choose albums for ${r.name}`} onClick={() => onOrganize(r)}><FolderPlus className="h-4 w-4" /></Button>}
               {r.kind === "photo" && onToggleLike && (
                 <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0 text-primary"
                   aria-label={`${likedIds?.has(r.id) ? "Unlike" : "Like"} ${r.name}`}
