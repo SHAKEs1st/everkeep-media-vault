@@ -1,17 +1,20 @@
 import { useState } from "react";
-import { Download, Play, Trash2 } from "lucide-react";
+import { Download, Heart, Play, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MediaLightbox } from "@/components/MediaLightbox";
 import { formatSize, type MediaRow } from "@/lib/media";
 
 export function MediaGrid({
-  rows, urls, onDownload, onDelete, owners,
+  rows, urls, onDownload, onDelete, owners, likedIds, onToggleLike, likingId,
 }: {
   rows: MediaRow[];
   urls: Record<string, string>;
   onDownload: (r: MediaRow) => void;
   onDelete: (r: MediaRow) => void;
   owners?: Record<string, string>;
+  likedIds?: ReadonlySet<string>;
+  onToggleLike?: (r: MediaRow) => void;
+  likingId?: string | null;
 }) {
   const [open, setOpen] = useState<number | null>(null);
 
@@ -50,6 +53,16 @@ export function MediaGrid({
                   {formatSize(r.size)}{owners ? ` · ${owners[r.user_id] ?? "unknown"}` : ""}
                 </p>
               </div>
+              {r.kind === "photo" && onToggleLike && (
+                <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0 text-primary"
+                  aria-label={`${likedIds?.has(r.id) ? "Unlike" : "Like"} ${r.name}`}
+                  title={likedIds?.has(r.id) ? "Unlike photo" : "Like photo"}
+                  aria-pressed={likedIds?.has(r.id) ?? false}
+                  disabled={likingId != null}
+                  onClick={() => onToggleLike(r)}>
+                  <Heart className={`h-4 w-4 ${likedIds?.has(r.id) ? "fill-current" : ""}`} />
+                </Button>
+              )}
               <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Download" onClick={() => onDownload(r)}>
                 <Download className="h-4 w-4" />
               </Button>
@@ -66,6 +79,9 @@ export function MediaGrid({
         index={open}
         onIndexChange={setOpen}
         onDownload={onDownload}
+        likedIds={likedIds}
+        onToggleLike={onToggleLike}
+        likingId={likingId}
         ownerLabel={owners ? (r) => owners[r.user_id] ?? "unknown" : undefined}
       />
     </>
