@@ -2,12 +2,13 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Upload, LogOut } from "lucide-react";
+import { Heart, Upload, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { MediaGrid } from "@/components/MediaGrid";
 import { deleteMedia, downloadMedia, signedUrls, type MediaRow } from "@/lib/media";
+import { filterMedia, setPhotoLiked, type MediaFilter } from "@/lib/photo-likes";
 
 export const Route = createFileRoute("/_authenticated/library")({
   head: () => ({ meta: [{ title: "My library — Vault" }, { name: "description", content: "Your private photos and videos." }, { property: "og:title", content: "My library — Vault" }, { property: "og:description", content: "Your private photos and videos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -20,7 +21,33 @@ function Library() {
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState<{ done: number; total: number } | null>(null);
-  const [filter, setFilter] = useState<"all" | "photo" | "video">("all");
+  const [filter, setFilter] = useState<MediaFilter>("all");
+  const [likingId, setLikingId] = useState<string | null>(null);
+  const { data: likes = [], isPending: likesPending, isError: likesError } = useQuery({
+    queryKey: ["photo-likes", user.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("media_likes").select("media_id").eq("user_id", user.id);
+      if (error) throw error;
+      return data.map((like) => like.media_id);
+    },
+  });
+  const likedIds = new Set(likes);
+
+  async function toggleLike(row: MediaRow) {
+    if (likingId || likesPending || likesError) return;
+    setLikingId(row.id);
+    try {
+      const liked = !likedIds.has(row.id);
+      await setPhotoLiked(user.id, row, liked);
+      qc.setQueryData<string[]>(["photo-likes", user.id], (previous = []) =>
+        liked ? [...previous, row.id] : previous.filter((id) => id !== row.id));
+      await qc.invalidateQueries({ queryKey: ["photo-likes", user.id] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save your like. Try again.");
+    } finally {
+      setLikingId(null);
+    }
+  }
   const { data: isAdmin } = useQuery({
     queryKey: ["is-admin", user.id],
     queryFn: async () => {
@@ -66,7 +93,7 @@ function Library() {
     navigate({ to: "/auth", replace: true });
   }
 
-  const rows = (data?.rows ?? []).filter((r) => filter === "all" || r.kind === filter);
+  const rows = filterMedia(data?.rows ?? [], filter, likedIds);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
@@ -93,18 +120,24 @@ function Library() {
           <Progress value={(uploading.done / uploading.total) * 100} />
         </div>
       )}
-      <div className="mt-6 flex gap-2">
-        {(["all", "photo", "video"] as const).map((k) => (
+      <div className="mt-6 flex flex-wrap gap-2">
+        {(["all", "photo", "video", "liked"] as const).map((k) => (
           <Button key={k} size="sm" variant={filter === k ? "default" : "secondary"} onClick={() => setFilter(k)}>
-            {k === "all" ? "All" : k === "photo" ? "Photos" : "Videos"}
+            {k === "liked" && <Heart className="mr-1 h-4 w-4" />}
+            {k === "all" ? "All" : k === "photo" ? "Photos" : k === "video" ? "Videos" : "Liked"}
           </Button>
         ))}
       </div>
       <div className="mt-5">
-        {isLoading ? <p className="text-muted-foreground">Loading…</p> : (
+        {likesError && <p role="alert" className="mb-3 text-sm text-destructive">Could not load liked photos. <Button variant="link" size="sm" onClick={() => qc.invalidateQueries({ queryKey: ["photo-likes", user.id] })}>Retry</Button></p>}
+        {isLoading || (filter === "liked" && likesPending) ? <p className="text-muted-foreground">Loading…</p> : filter === "liked" && !rows.length && !likesError ? <p className="py-16 text-center text-muted-foreground">No liked photos yet.</p> : (
           <MediaGrid
+            key={filter}
             rows={rows}
             urls={data?.urls ?? {}}
+            likedIds={likedIds}
+            onToggleLike={likesPending || likesError ? undefined : toggleLike}
+            likingId={likingId}
             onDownload={(r) => downloadMedia(r).catch((e) => toast.error(e.message))}
             onDelete={async (r) => {
               if (!confirm(`Delete ${r.name}?`)) return;

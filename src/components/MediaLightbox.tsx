@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Heart } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +16,9 @@ type Props = {
   onIndexChange: (index: number | null) => void;
   onDownload: (row: MediaRow) => void;
   ownerLabel?: ((row: MediaRow) => string | null) | undefined;
+  likedIds?: ReadonlySet<string> | undefined;
+  onToggleLike?: ((row: MediaRow) => void) | undefined;
+  likingId?: string | null | undefined;
 };
 
 export function MediaLightbox({
@@ -25,6 +28,9 @@ export function MediaLightbox({
   onIndexChange,
   onDownload,
   ownerLabel,
+  likedIds,
+  onToggleLike,
+  likingId,
 }: Props) {
   const row = index !== null && index >= 0 && index < rows.length ? rows[index] : null;
   const url = row ? urls[row.path] : undefined;
@@ -60,10 +66,22 @@ export function MediaLightbox({
               </span>
             )}
             {row && (
+              <>
+              {row.kind === "photo" && onToggleLike && (
+                <Button size="icon" variant="ghost" className="shrink-0 text-primary"
+                  aria-label={`${likedIds?.has(row.id) ? "Unlike" : "Like"} ${row.name}`}
+                  title={likedIds?.has(row.id) ? "Unlike photo" : "Like photo"}
+                  aria-pressed={likedIds?.has(row.id) ?? false}
+                  disabled={likingId != null}
+                  onClick={() => onToggleLike(row)}>
+                  <Heart className={`h-4 w-4 ${likedIds?.has(row.id) ? "fill-current" : ""}`} />
+                </Button>
+              )}
               <Button size="sm" variant="ghost" onClick={() => onDownload(row)}>
                 <Download className="mr-1 h-4 w-4" />
                 Save
               </Button>
+              </>
             )}
           </div>
         </div>
