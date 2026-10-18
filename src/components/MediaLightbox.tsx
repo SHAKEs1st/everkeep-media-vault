@@ -16,9 +16,9 @@ type Props = {
   onIndexChange: (index: number | null) => void;
   onDownload: (row: MediaRow) => void;
   ownerLabel?: ((row: MediaRow) => string | null) | undefined;
-  likedIds?: ReadonlySet<string>;
-  onToggleLike?: (row: MediaRow) => void;
-  likingId?: string | null;
+  likedIds?: ReadonlySet<string> | undefined;
+  onToggleLike?: ((row: MediaRow) => void) | undefined;
+  likingId?: string | null | undefined;
 };
 
 export function MediaLightbox({

@@ -12,9 +12,9 @@ export function MediaGrid({
   onDownload: (r: MediaRow) => void;
   onDelete: (r: MediaRow) => void;
   owners?: Record<string, string>;
-  likedIds?: ReadonlySet<string>;
-  onToggleLike?: (r: MediaRow) => void;
-  likingId?: string | null;
+  likedIds?: ReadonlySet<string> | undefined;
+  onToggleLike?: ((r: MediaRow) => void) | undefined;
+  likingId?: string | null | undefined;
 }) {
   const [open, setOpen] = useState<number | null>(null);
 
