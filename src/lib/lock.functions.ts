@@ -12,7 +12,7 @@ export const folderLock = createServerFn({ method: "POST" }).middleware([require
     if (lockError) throw lockError;
     const { data: keys, error: keyError } = await supabaseAdmin.from("vault_passkeys").select("*").eq("user_id", context.userId);
     if (keyError) throw keyError;
-    const base = { configured: !!lock, passkeys: keys?.length ?? 0, token: "", options: null as unknown, challengeId: "" };
+    const base = { configured: !!lock, passkeys: keys?.length ?? 0, token: "", options: "", challengeId: "" };
     if (data.action === "status") return base;
     if (data.action === "lock") {
       if (data.token) await supabaseAdmin.from("vault_unlocks").delete().eq("user_id", context.userId).eq("token_hash", await security.hash(data.token));
@@ -50,7 +50,7 @@ export const folderLock = createServerFn({ method: "POST" }).middleware([require
         : await webauthn.generateAuthenticationOptions({ rpID, userVerification: "required", allowCredentials: (keys ?? []).map(k => ({ id: k.id })) });
       const { data: challenge, error } = await supabaseAdmin.from("vault_challenges").insert({ user_id: context.userId, challenge: options.challenge, origin, kind: data.action }).select("id").single();
       if (error) throw error;
-      return { ...base, options, challengeId: challenge.id };
+      return { ...base, options: JSON.stringify(options), challengeId: challenge.id };
     }
     if (!data.challengeId || !data.response) throw new Error("Passkey response missing.");
     if (data.action === "registerVerify") await security.requireUnlock(context.userId, data.token);
