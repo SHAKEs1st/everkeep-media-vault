@@ -76,33 +76,75 @@ export type Database = {
           created_at: string
           id: string
           kind: string
+          locked: boolean
           mime: string | null
           name: string
           path: string
           size: number
+          state: string
+          trashed_at: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
           kind: string
+          locked?: boolean
           mime?: string | null
           name: string
           path: string
           size?: number
+          state?: string
+          trashed_at?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
           kind?: string
+          locked?: boolean
           mime?: string | null
           name?: string
           path?: string
           size?: number
+          state?: string
+          trashed_at?: string | null
           user_id?: string
         }
         Relationships: []
+      }
+      media_albums: {
+        Row: {
+          album_id: string
+          media_id: string
+          user_id: string
+        }
+        Insert: {
+          album_id: string
+          media_id: string
+          user_id: string
+        }
+        Update: {
+          album_id?: string
+          media_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_albums_album_id_user_id_fkey"
+            columns: ["album_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "albums"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "media_albums_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: true
+            referencedRelation: "media"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       media_likes: {
         Row: {
@@ -129,6 +171,93 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      media_share_items: {
+        Row: {
+          media_id: string
+          share_id: string
+        }
+        Insert: {
+          media_id: string
+          share_id: string
+        }
+        Update: {
+          media_id?: string
+          share_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_share_items_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "media"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_share_items_share_id_fkey"
+            columns: ["share_id"]
+            isOneToOne: false
+            referencedRelation: "media_shares"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      media_shares: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          recipient_id: string | null
+          revoked: boolean
+          token_hash: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          recipient_id?: string | null
+          revoked?: boolean
+          token_hash?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          recipient_id?: string | null
+          revoked?: boolean
+          token_hash?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notes: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -168,6 +297,99 @@ export type Database = {
         Update: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vault_challenges: {
+        Row: {
+          challenge: string
+          expires_at: string
+          id: string
+          kind: string
+          origin: string
+          user_id: string
+        }
+        Insert: {
+          challenge: string
+          expires_at?: string
+          id?: string
+          kind: string
+          origin: string
+          user_id: string
+        }
+        Update: {
+          challenge?: string
+          expires_at?: string
+          id?: string
+          kind?: string
+          origin?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vault_locks: {
+        Row: {
+          blocked_until: string | null
+          failed_attempts: number
+          password_hash: string
+          salt: string
+          user_id: string
+        }
+        Insert: {
+          blocked_until?: string | null
+          failed_attempts?: number
+          password_hash: string
+          salt: string
+          user_id: string
+        }
+        Update: {
+          blocked_until?: string | null
+          failed_attempts?: number
+          password_hash?: string
+          salt?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vault_passkeys: {
+        Row: {
+          counter: number
+          id: string
+          public_key: string
+          transports: Json
+          user_id: string
+        }
+        Insert: {
+          counter?: number
+          id: string
+          public_key: string
+          transports?: Json
+          user_id: string
+        }
+        Update: {
+          counter?: number
+          id?: string
+          public_key?: string
+          transports?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vault_unlocks: {
+        Row: {
+          expires_at: string
+          token_hash: string
+          user_id: string
+        }
+        Insert: {
+          expires_at: string
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          expires_at?: string
+          token_hash?: string
           user_id?: string
         }
         Relationships: []
