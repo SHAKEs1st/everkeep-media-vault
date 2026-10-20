@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
+import { Route as AuthenticatedRecoveryRouteImport } from './routes/_authenticated/recovery'
+import { Route as AuthenticatedTrashRouteImport } from './routes/_authenticated/trash'
 import { Route as AuthenticatedVaultAdminRouteImport } from './routes/_authenticated/vault-admin'
 
 const IndexRoute = IndexRouteImport.update({
@@ -34,6 +36,16 @@ const AuthenticatedLibraryRoute = AuthenticatedLibraryRouteImport.update({
   path: '/library',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRecoveryRoute = AuthenticatedRecoveryRouteImport.update({
+  id: '/recovery',
+  path: '/recovery',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTrashRoute = AuthenticatedTrashRouteImport.update({
+  id: '/trash',
+  path: '/trash',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVaultAdminRoute = AuthenticatedVaultAdminRouteImport.update({
   id: '/vault-admin',
   path: '/vault-admin',
@@ -44,12 +56,16 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/library': typeof AuthenticatedLibraryRoute
+  '/recovery': typeof AuthenticatedRecoveryRoute
+  '/trash': typeof AuthenticatedTrashRoute
   '/vault-admin': typeof AuthenticatedVaultAdminRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/library': typeof AuthenticatedLibraryRoute
+  '/recovery': typeof AuthenticatedRecoveryRoute
+  '/trash': typeof AuthenticatedTrashRoute
   '/vault-admin': typeof AuthenticatedVaultAdminRoute
 }
 export interface FileRoutesById {
@@ -58,19 +74,24 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
+  '/_authenticated/recovery': typeof AuthenticatedRecoveryRoute
+  '/_authenticated/trash': typeof AuthenticatedTrashRoute
   '/_authenticated/vault-admin': typeof AuthenticatedVaultAdminRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/library' | '/vault-admin'
+  fullPaths:
+    '/' | '/auth' | '/library' | '/recovery' | '/trash' | '/vault-admin'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/library' | '/vault-admin'
+  to: '/' | '/auth' | '/library' | '/recovery' | '/trash' | '/vault-admin'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/library'
+    | '/_authenticated/recovery'
+    | '/_authenticated/trash'
     | '/_authenticated/vault-admin'
   fileRoutesById: FileRoutesById
 }
@@ -110,6 +131,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLibraryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/recovery': {
+      id: '/_authenticated/recovery'
+      path: '/recovery'
+      fullPath: '/recovery'
+      preLoaderRoute: typeof AuthenticatedRecoveryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/trash': {
+      id: '/_authenticated/trash'
+      path: '/trash'
+      fullPath: '/trash'
+      preLoaderRoute: typeof AuthenticatedTrashRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault-admin': {
       id: '/_authenticated/vault-admin'
       path: '/vault-admin'
@@ -122,11 +157,15 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
+  AuthenticatedRecoveryRoute: typeof AuthenticatedRecoveryRoute
+  AuthenticatedTrashRoute: typeof AuthenticatedTrashRoute
   AuthenticatedVaultAdminRoute: typeof AuthenticatedVaultAdminRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
+  AuthenticatedRecoveryRoute: AuthenticatedRecoveryRoute,
+  AuthenticatedTrashRoute: AuthenticatedTrashRoute,
   AuthenticatedVaultAdminRoute: AuthenticatedVaultAdminRoute,
 }
 
