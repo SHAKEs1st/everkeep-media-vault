@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { MediaGrid } from "@/components/MediaGrid";
-import { deleteMedia, downloadMedia, formatSize, signedUrls, type MediaRow } from "@/lib/media";
+import { downloadMedia, formatSize, signedUrls, type MediaRow } from "@/lib/media";
+import { changeVaultMedia } from "@/lib/vault.functions";
 import { deleteUser } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/vault-admin")({
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/_authenticated/vault-admin")({
 function Admin() {
   const qc = useQueryClient();
   const removeUser = useServerFn(deleteUser);
+  const change = useServerFn(changeVaultMedia);
   const [tab, setTab] = useState<"media" | "users">("media");
 
   const { data } = useQuery({
@@ -45,6 +47,7 @@ function Admin() {
         <Button asChild variant="ghost" size="sm"><Link to="/library">My library</Link></Button>
       </header>
       <div className="mt-6 flex gap-2">
+        <Button asChild size="sm" variant="outline"><Link to="/recovery">Admin recovery</Link></Button>
         <Button size="sm" variant={tab === "media" ? "default" : "secondary"} onClick={() => setTab("media")}>All media ({data?.rows.length ?? 0})</Button>
         <Button size="sm" variant={tab === "users" ? "default" : "secondary"} onClick={() => setTab("users")}>Users ({data?.profiles.length ?? 0})</Button>
       </div>
@@ -57,7 +60,7 @@ function Admin() {
             onDownload={(r) => downloadMedia(r).catch((e) => toast.error(e.message))}
             onDelete={async (r) => {
               if (!confirm(`Delete ${r.name}?`)) return;
-              await deleteMedia(r).catch((e) => toast.error(e.message));
+              await change({ data: { action: r.state === "trash" ? "retain" : r.state === "recovery" ? "erase" : "trash", ids: [r.id] } }).catch((e) => toast.error(e.message));
               qc.invalidateQueries({ queryKey: ["admin"] });
             }}
           />
@@ -68,7 +71,7 @@ function Admin() {
               return (
                 <div key={p.id} className="flex items-center gap-3 p-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{p.display_name}</p>
+                    <Button asChild variant="link" className="h-auto max-w-full justify-start p-0"><Link to="/vault-admin/users/$userId" params={{ userId: p.id }}><span className="truncate">{p.display_name || p.email}</span></Link></Button>
                     <p className="truncate text-xs text-muted-foreground">{p.email} · {u.length} files · {formatSize(u.reduce((s, r) => s + r.size, 0))}</p>
                   </div>
                   <Button size="sm" variant="destructive" onClick={async () => {
