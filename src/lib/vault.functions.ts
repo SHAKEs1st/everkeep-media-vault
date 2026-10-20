@@ -9,12 +9,12 @@ export const listVaultMedia = createServerFn({ method: "POST" }).middleware([req
     const { data: admin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if ((data.owner && data.owner !== context.userId || data.view === "recovery") && !admin) throw new Error("Not allowed");
     const security = await import("@/lib/vault-security.server");
-    if (data.view === "locked") await security.requireUnlock(context.userId, data.token);
+    if (data.view === "locked" && !(admin && data.owner)) await security.requireUnlock(context.userId, data.token);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let query = supabaseAdmin.from("media").select("*").order("created_at", { ascending: false });
     if (data.view !== "recovery") query = query.eq("user_id", data.owner ?? context.userId);
     query = query.eq("state", data.view === "locked" ? "active" : data.view);
-    if (!data.owner && data.view === "active") query = query.eq("locked", false);
+    if (data.view === "active" && !(admin && data.owner)) query = query.eq("locked", false);
     if (data.view === "locked") query = query.eq("locked", true);
     const { data: rows, error } = await query;
     if (error) throw error;
@@ -30,7 +30,7 @@ export const changeVaultMedia = createServerFn({ method: "POST" }).middleware([r
     const { data: rows, error } = await supabaseAdmin.from("media").select("*").in("id", data.ids);
     if (error) throw error;
     if (!rows || rows.length !== new Set(data.ids).size || rows.some(r => r.user_id !== context.userId && !admin)) throw new Error("Not allowed");
-    if (rows.some(r => r.locked && r.user_id === context.userId) || data.action === "lock" || data.action === "unlock") await security.requireUnlock(context.userId, data.token);
+    if ((!admin && rows.some(r => r.locked)) || data.action === "lock" || data.action === "unlock") await security.requireUnlock(context.userId, data.token);
     if (data.action === "erase") {
       if (!admin || rows.some(r => r.state !== "recovery")) throw new Error("Only admins can erase retained items.");
       const removed = await supabaseAdmin.storage.from("media").remove(rows.map(r => r.path));
@@ -39,14 +39,17 @@ export const changeVaultMedia = createServerFn({ method: "POST" }).middleware([r
       if (deleted.error) throw deleted.error;
       return { ok: true };
     }
-    for (const row of rows) {
+    const updates = rows.map(row => {
       const update = data.action === "lock" || data.action === "unlock"
         ? { locked: data.action === "lock" }
         : { state: nextMediaState(row.state as "active" | "trash" | "recovery", data.action, !!admin), trashed_at: data.action === "restore" ? null : new Date().toISOString() };
       if ((data.action === "lock" || data.action === "unlock") && row.state !== "active") throw new Error("Restore this item first.");
-      const changed = await supabaseAdmin.from("media").update(update).eq("id", row.id);
-      if (changed.error) throw changed.error;
-    }
+      return update;
+    });
+    const update = updates[0];
+    if (!update) throw new Error("Select media first.");
+    const changed = await supabaseAdmin.from("media").update(update).in("id", data.ids);
+    if (changed.error) throw changed.error;
     // Existing share links stop working immediately when an item is trashed or locked.
     return { ok: true };
   });
