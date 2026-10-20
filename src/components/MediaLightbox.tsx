@@ -67,10 +67,10 @@ export function MediaLightbox({
             )}
             {row && (
               <>
-              {row.kind === "photo" && onToggleLike && (
+              {onToggleLike && (
                 <Button size="icon" variant="ghost" className="shrink-0 text-primary"
                   aria-label={`${likedIds?.has(row.id) ? "Unlike" : "Like"} ${row.name}`}
-                  title={likedIds?.has(row.id) ? "Unlike photo" : "Like photo"}
+                  title={likedIds?.has(row.id) ? "Unlike" : "Like"}
                   aria-pressed={likedIds?.has(row.id) ?? false}
                   disabled={likingId != null}
                   onClick={() => onToggleLike(row)}>

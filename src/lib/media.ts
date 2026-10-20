@@ -9,6 +9,8 @@ export type MediaRow = {
   mime: string | null;
   size: number;
   created_at: string;
+  state?: string;
+  locked?: boolean;
 };
 
 export function formatSize(n: number) {
@@ -26,7 +28,16 @@ export async function signedUrls(rows: MediaRow[]) {
   return map;
 }
 
-export async function downloadMedia(row: MediaRow) {
+export async function downloadMedia(row: MediaRow, url?: string) {
+  if (url) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = row.name;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.click();
+    return;
+  }
   const { data, error } = await supabase.storage.from("media").createSignedUrl(row.path, 600, { download: row.name });
   if (error) throw error;
   const a = document.createElement("a");

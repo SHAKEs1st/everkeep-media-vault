@@ -27,7 +27,7 @@ export function PhotoAlbums({ userId, rows, children }: {
     queryFn: async () => {
       const [albums, memberships] = await Promise.all([
         supabase.from("albums").select("id,user_id,name").eq("user_id", userId).order("created_at"),
-        supabase.from("album_photos").select("album_id,media_id").eq("user_id", userId),
+        supabase.from("media_albums").select("album_id,media_id").eq("user_id", userId),
       ]);
       if (albums.error) throw albums.error;
       if (memberships.error) throw memberships.error;
@@ -98,7 +98,7 @@ export function PhotoAlbums({ userId, rows, children }: {
     </Dialog>
     <Dialog open={photo !== null} onOpenChange={(open) => { if (!open && !busy) setPhoto(null); }}>
       <DialogContent className="w-[calc(100%-2rem)]">
-        <DialogTitle>Photo albums</DialogTitle>
+        <DialogTitle>Choose album</DialogTitle>
         <DialogDescription className="break-all">{photo?.name}</DialogDescription>
         <div className="max-h-[50dvh] space-y-3 overflow-y-auto">
           {albums.map((album) => <label key={album.id} className="flex items-center gap-3 text-sm">
