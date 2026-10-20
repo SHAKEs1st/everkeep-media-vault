@@ -20,6 +20,7 @@ import { Route as AuthenticatedSharedRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedTrashRouteImport } from './routes/_authenticated/trash'
 import { Route as AuthenticatedVaultAdminRouteImport } from './routes/_authenticated/vault-admin'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
+import { Route as AuthenticatedVaultAdminUsersUserIdRouteImport } from './routes/_authenticated/vault-admin.users.$userId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -75,6 +76,12 @@ const ShareTokenRoute = ShareTokenRouteImport.update({
   path: '/share/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedVaultAdminUsersUserIdRoute =
+  AuthenticatedVaultAdminUsersUserIdRouteImport.update({
+    id: '/users/$userId',
+    path: '/users/$userId',
+    getParentRoute: () => AuthenticatedVaultAdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -85,8 +92,9 @@ export interface FileRoutesByFullPath {
   '/recovery': typeof AuthenticatedRecoveryRoute
   '/shared': typeof AuthenticatedSharedRoute
   '/trash': typeof AuthenticatedTrashRoute
-  '/vault-admin': typeof AuthenticatedVaultAdminRoute
+  '/vault-admin': typeof AuthenticatedVaultAdminRouteWithChildren
   '/share/$token': typeof ShareTokenRoute
+  '/vault-admin/users/$userId': typeof AuthenticatedVaultAdminUsersUserIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -97,8 +105,9 @@ export interface FileRoutesByTo {
   '/recovery': typeof AuthenticatedRecoveryRoute
   '/shared': typeof AuthenticatedSharedRoute
   '/trash': typeof AuthenticatedTrashRoute
-  '/vault-admin': typeof AuthenticatedVaultAdminRoute
+  '/vault-admin': typeof AuthenticatedVaultAdminRouteWithChildren
   '/share/$token': typeof ShareTokenRoute
+  '/vault-admin/users/$userId': typeof AuthenticatedVaultAdminUsersUserIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -111,8 +120,9 @@ export interface FileRoutesById {
   '/_authenticated/recovery': typeof AuthenticatedRecoveryRoute
   '/_authenticated/shared': typeof AuthenticatedSharedRoute
   '/_authenticated/trash': typeof AuthenticatedTrashRoute
-  '/_authenticated/vault-admin': typeof AuthenticatedVaultAdminRoute
+  '/_authenticated/vault-admin': typeof AuthenticatedVaultAdminRouteWithChildren
   '/share/$token': typeof ShareTokenRoute
+  '/_authenticated/vault-admin/users/$userId': typeof AuthenticatedVaultAdminUsersUserIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/trash'
     | '/vault-admin'
     | '/share/$token'
+    | '/vault-admin/users/$userId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/trash'
     | '/vault-admin'
     | '/share/$token'
+    | '/vault-admin/users/$userId'
   id:
     | '__root__'
     | '/'
@@ -152,6 +164,7 @@ export interface FileRouteTypes {
     | '/_authenticated/trash'
     | '/_authenticated/vault-admin'
     | '/share/$token'
+    | '/_authenticated/vault-admin/users/$userId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -240,8 +253,30 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShareTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/vault-admin/users/$userId': {
+      id: '/_authenticated/vault-admin/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/vault-admin/users/$userId'
+      preLoaderRoute: typeof AuthenticatedVaultAdminUsersUserIdRouteImport
+      parentRoute: typeof AuthenticatedVaultAdminRoute
+    }
   }
 }
+
+interface AuthenticatedVaultAdminRouteChildren {
+  AuthenticatedVaultAdminUsersUserIdRoute: typeof AuthenticatedVaultAdminUsersUserIdRoute
+}
+
+const AuthenticatedVaultAdminRouteChildren: AuthenticatedVaultAdminRouteChildren =
+  {
+    AuthenticatedVaultAdminUsersUserIdRoute:
+      AuthenticatedVaultAdminUsersUserIdRoute,
+  }
+
+const AuthenticatedVaultAdminRouteWithChildren =
+  AuthenticatedVaultAdminRoute._addFileChildren(
+    AuthenticatedVaultAdminRouteChildren,
+  )
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
@@ -250,7 +285,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRecoveryRoute: typeof AuthenticatedRecoveryRoute
   AuthenticatedSharedRoute: typeof AuthenticatedSharedRoute
   AuthenticatedTrashRoute: typeof AuthenticatedTrashRoute
-  AuthenticatedVaultAdminRoute: typeof AuthenticatedVaultAdminRoute
+  AuthenticatedVaultAdminRoute: typeof AuthenticatedVaultAdminRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -260,7 +295,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRecoveryRoute: AuthenticatedRecoveryRoute,
   AuthenticatedSharedRoute: AuthenticatedSharedRoute,
   AuthenticatedTrashRoute: AuthenticatedTrashRoute,
-  AuthenticatedVaultAdminRoute: AuthenticatedVaultAdminRoute,
+  AuthenticatedVaultAdminRoute: AuthenticatedVaultAdminRouteWithChildren,
 }
 
 const AuthenticatedRouteRouteWithChildren =
