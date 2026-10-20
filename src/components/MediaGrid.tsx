@@ -1,16 +1,21 @@
 import { useState } from "react";
-import { Download, FolderPlus, Heart, Play, Trash2 } from "lucide-react";
+import { Download, FolderPlus, Heart, Play, Trash2, Share2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { MediaLightbox } from "@/components/MediaLightbox";
 import { formatSize, type MediaRow } from "@/lib/media";
 
 export function MediaGrid({
-  rows, urls, onDownload, onDelete, owners, likedIds, onToggleLike, likingId, onOrganize,
+  rows, urls, onDownload, onDelete, owners, likedIds, onToggleLike, likingId, onOrganize, selectedIds, onSelect, onShare, deleteLabel = "Delete",
 }: {
   rows: MediaRow[];
   urls: Record<string, string>;
   onDownload: (r: MediaRow) => void;
-  onDelete: (r: MediaRow) => void;
+  onDelete?: ((r: MediaRow) => void) | undefined;
+  selectedIds?: ReadonlySet<string> | undefined;
+  onSelect?: ((r: MediaRow) => void) | undefined;
+  onShare?: ((r: MediaRow) => void) | undefined;
+  deleteLabel?: string;
   owners?: Record<string, string>;
   likedIds?: ReadonlySet<string> | undefined;
   onToggleLike?: ((r: MediaRow) => void) | undefined;
@@ -26,9 +31,9 @@ export function MediaGrid({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {rows.map((r, i) => (
           <figure key={r.id} className="group overflow-hidden rounded-xl border bg-card">
-            <button
+            <Button variant="ghost"
               type="button"
-              className="relative block w-full cursor-zoom-in"
+              className="relative block h-auto w-full cursor-zoom-in overflow-hidden rounded-none p-0"
               aria-label={`Open ${r.name}`}
               onClick={() => setOpen(i)}
             >
@@ -46,7 +51,7 @@ export function MediaGrid({
                   </span>
                 </span>
               )}
-            </button>
+            </Button>
             <figcaption className="flex flex-wrap items-center gap-1 p-2">
               <div className="min-w-0 w-full">
                 <p className="truncate text-xs font-medium">{r.name}</p>
@@ -54,8 +59,10 @@ export function MediaGrid({
                   {formatSize(r.size)}{owners ? ` · ${owners[r.user_id] ?? "unknown"}` : ""}
                 </p>
               </div>
-              {r.kind === "photo" && onOrganize && <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" title="Choose albums" aria-label={`Choose albums for ${r.name}`} onClick={() => onOrganize(r)}><FolderPlus className="h-4 w-4" /></Button>}
-              {r.kind === "photo" && onToggleLike && (
+              {onSelect && <Checkbox aria-label={`Select ${r.name}`} checked={selectedIds?.has(r.id) ?? false} onCheckedChange={() => onSelect(r)} />}
+              {onShare && <Button size="icon" variant="ghost" className="h-8 w-8" title="Share" aria-label={`Share ${r.name}`} onClick={() => onShare(r)}><Share2 /></Button>}
+              {onOrganize && <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" title="Choose album" aria-label={`Choose albums for ${r.name}`} onClick={() => onOrganize(r)}><FolderPlus className="h-4 w-4" /></Button>}
+              {onToggleLike && (
                 <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0 text-primary"
                   aria-label={`${likedIds?.has(r.id) ? "Unlike" : "Like"} ${r.name}`}
                   title={likedIds?.has(r.id) ? "Unlike photo" : "Like photo"}
@@ -68,9 +75,9 @@ export function MediaGrid({
               <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Download" onClick={() => onDownload(r)}>
                 <Download className="h-4 w-4" />
               </Button>
-              <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" aria-label="Delete" onClick={() => onDelete(r)}>
+              {onDelete && <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" title={deleteLabel} aria-label={deleteLabel} onClick={() => onDelete(r)}>
                 <Trash2 className="h-4 w-4" />
-              </Button>
+              </Button>}
             </figcaption>
           </figure>
         ))}

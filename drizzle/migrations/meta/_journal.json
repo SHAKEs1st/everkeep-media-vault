@@ -29,6 +29,13 @@
       "when": 1792400360895,
       "tag": "0003_vault_lifecycle_notes_sharing_locks",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792484157072,
+      "tag": "0004_complete_vault_lock_attempts",
+      "breakpoints": true
     }
   ]
 }

@@ -6,10 +6,10 @@
 
 # Vault video ad
 - [x] Check supported privacy claims and agree revised ad wording.
-- [ ] Create a site walkthrough ad with sample media and the site address; exclude admin details and personal media.
 - [x] Create a site walkthrough ad with sample media and the site address; exclude admin details and personal media.
 
 # Vault additions
+- [ ] Fix remaining preview errors and connect all requested pages.
 - [ ] Add media lifecycle: Trash, user restore, retained admin recovery and admin erase.
 - [ ] Add separate personal Notes page and admin user detail with media/notes.
 - [ ] Add multi-select, video likes and single-album membership.

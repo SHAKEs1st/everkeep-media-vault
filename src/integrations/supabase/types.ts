@@ -406,6 +406,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      vault_take_lock_attempt: { Args: { owner: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"
