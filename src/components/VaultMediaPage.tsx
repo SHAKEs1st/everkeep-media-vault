@@ -103,7 +103,7 @@ export function VaultMediaPage({ userId, view = "active", token, onLock }: { use
         {view === "locked" && <Button size="sm" disabled={busy} onClick={() => { void mutate("unlock", [...selected]); }}><LockKeyhole />Move to library</Button>}
       </>}
     </div>
-    {error ? <p role="alert">{error.message}<Button variant="link" onClick={() => { void refetch(); }}>Retry</Button></p> : isPending ? <p>Loading…</p> : view === "active" ? <PhotoAlbums userId={userId} rows={rows}>{(items, organize) => grid(items, organize)}</PhotoAlbums> : grid(rows)}
+    {error ? <p role="alert">{error.message}<Button variant="link" onClick={() => { void refetch(); }}>Retry</Button></p> : isPending ? <p>Loading…</p> : view === "active" ? <PhotoAlbums userId={userId} rows={rows} selectedIds={selected} onOrganized={() => setSelected(new Set())}>{(items, organize) => grid(items, organize)}</PhotoAlbums> : grid(rows)}
     {shareIds && <ShareDialog ids={shareIds} onClose={() => setShareIds(null)} />}
   </main>;
 }
