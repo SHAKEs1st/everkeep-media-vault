@@ -9,10 +9,10 @@
 - [x] Create a site walkthrough ad with sample media and the site address; exclude admin details and personal media.
 
 # Vault additions
-- [ ] Fix remaining preview errors and connect all requested pages.
-- [ ] Add media lifecycle: Trash, user restore, retained admin recovery and admin erase.
-- [ ] Add separate personal Notes page and admin user detail with media/notes.
-- [ ] Add multi-select, video likes and single-album membership.
-- [ ] Add public-link and in-site sharing with revocation.
-- [ ] Add server-enforced locked folder with PIN/password and passkey unlock.
-- [ ] Test rules and signed-in workflows.
+- [x] Fix remaining preview errors and connect all requested pages.
+- [x] Add media lifecycle: Trash, user restore, retained admin recovery and admin erase.
+- [x] Add separate personal Notes page and admin user detail with media/notes.
+- [x] Add multi-select, video likes and single-album membership.
+- [x] Add public-link and in-site sharing with revocation.
+- [x] Add server-enforced locked folder with PIN/password and passkey unlock.
+- [x] Test rules and signed-in workflows.
