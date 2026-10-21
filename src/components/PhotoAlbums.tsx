@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { albumPhotos, setAlbumPhoto, type Album } from "@/lib/photo-albums";
+import { albumPhotos, setAlbumPhoto, setAlbumPhotos, type Album } from "@/lib/photo-albums";
 import type { MediaRow } from "@/lib/media";
 
-export function PhotoAlbums({ userId, rows, children }: {
+export function PhotoAlbums({ userId, rows, selectedIds, onOrganized, children }: {
   userId: string;
   rows: MediaRow[];
+  selectedIds?: ReadonlySet<string> | undefined;
+  onOrganized?: (() => void) | undefined;
   children: (rows: MediaRow[], organize: (row: MediaRow) => void, albumKey: string) => ReactNode;
 }) {
   const qc = useQueryClient();
@@ -20,6 +22,7 @@ export function PhotoAlbums({ userId, rows, children }: {
   const [editing, setEditing] = useState<Album | "new" | null>(null);
   const [name, setName] = useState("");
   const [photo, setPhoto] = useState<MediaRow | null>(null);
+  const [batchOpen, setBatchOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const queryKey = ["photo-albums", userId];
   const { data, isPending, isError } = useQuery({
