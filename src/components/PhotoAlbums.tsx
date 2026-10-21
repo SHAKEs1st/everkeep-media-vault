@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { albumPhotos, setAlbumPhoto, type Album } from "@/lib/photo-albums";
+import { albumPhotos, setAlbumPhoto, setAlbumPhotos, type Album } from "@/lib/photo-albums";
 import type { MediaRow } from "@/lib/media";
 
-export function PhotoAlbums({ userId, rows, children }: {
+export function PhotoAlbums({ userId, rows, selectedIds, onOrganized, children }: {
   userId: string;
   rows: MediaRow[];
+  selectedIds?: ReadonlySet<string> | undefined;
+  onOrganized?: (() => void) | undefined;
   children: (rows: MediaRow[], organize: (row: MediaRow) => void, albumKey: string) => ReactNode;
 }) {
   const qc = useQueryClient();
@@ -20,6 +22,7 @@ export function PhotoAlbums({ userId, rows, children }: {
   const [editing, setEditing] = useState<Album | "new" | null>(null);
   const [name, setName] = useState("");
   const [photo, setPhoto] = useState<MediaRow | null>(null);
+  const [batchOpen, setBatchOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const queryKey = ["photo-albums", userId];
   const { data, isPending, isError } = useQuery({
@@ -59,6 +62,9 @@ export function PhotoAlbums({ userId, rows, children }: {
         <Button size="sm" variant="outline" disabled={isPending || isError || busy} onClick={() => { setName(""); setEditing("new"); }}>
           <FolderPlus className="mr-1 h-4 w-4" />New album
         </Button>
+        {selectedIds && selectedIds.size > 0 && <Button size="sm" disabled={isPending || isError || busy} onClick={() => setBatchOpen(true)}>
+          <FolderPlus className="mr-1 h-4 w-4" />Add {selectedIds.size} selected to album
+        </Button>}
         {active && <>
           <Button size="icon" variant="ghost" title="Rename album" aria-label="Rename album" disabled={busy} onClick={() => { setName(active.name); setEditing(active); }}><Pencil className="h-4 w-4" /></Button>
           <Button size="icon" variant="ghost" title="Delete album" aria-label="Delete album" disabled={busy} onClick={() => {
@@ -109,6 +115,25 @@ export function PhotoAlbums({ userId, rows, children }: {
           {!albums.length && <Button variant="outline" onClick={() => { setName(""); setEditing("new"); }}> <FolderPlus className="mr-2 h-4 w-4" />New album</Button>}
         </div>
         <Button disabled={busy} onClick={() => setPhoto(null)}>Done</Button>
+      </DialogContent>
+    </Dialog>
+    <Dialog open={batchOpen} onOpenChange={(open) => { if (!open && !busy) setBatchOpen(false); }}>
+      <DialogContent className="w-[calc(100%-2rem)]">
+        <DialogTitle>Add {selectedIds?.size ?? 0} selected to an album</DialogTitle>
+        <DialogDescription>Pick an album — each item keeps only one album, so anything already in another album will be moved.</DialogDescription>
+        <div className="max-h-[50dvh] space-y-2 overflow-y-auto">
+          {albums.map((album) => <Button key={album.id} variant="outline" className="w-full justify-start" disabled={busy} onClick={() => {
+            const selected = rows.filter((row) => selectedIds?.has(row.id));
+            void run(async () => {
+              await setAlbumPhotos(userId, album, selected, true);
+              setBatchOpen(false);
+              onOrganized?.();
+              toast.success(`${selected.length} item${selected.length === 1 ? "" : "s"} added to “${album.name}”`);
+            });
+          }}><Folder className="mr-2 h-4 w-4 shrink-0" /><span className="truncate">{album.name}</span></Button>)}
+          {!albums.length && <Button variant="outline" onClick={() => { setBatchOpen(false); setName(""); setEditing("new"); }}><FolderPlus className="mr-2 h-4 w-4" />New album</Button>}
+        </div>
+        <Button variant="ghost" disabled={busy} onClick={() => setBatchOpen(false)}>Cancel</Button>
       </DialogContent>
     </Dialog>
   </>;
