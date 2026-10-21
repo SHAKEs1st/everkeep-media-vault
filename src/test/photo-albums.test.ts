@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { albumPhotos, setAlbumPhoto } from "@/lib/photo-albums";
+import { albumPhotos, setAlbumPhoto, setAlbumPhotos } from "@/lib/photo-albums";
 import type { MediaRow } from "@/lib/media";
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: vi.fn(() => ({
       upsert: vi.fn(async () => ({ error: null })),
-      delete: vi.fn(() => ({ eq: vi.fn(() => ({ eq: vi.fn(() => ({ eq: vi.fn(async () => ({ error: null })) })) })) })),
+      delete: vi.fn(() => ({ eq: vi.fn(() => ({ eq: vi.fn(() => ({ eq: vi.fn(async () => ({ error: null })), in: vi.fn(async () => ({ error: null })) })) })) })),
     })),
   },
 }));
@@ -33,5 +33,15 @@ describe("User-chosen albums", () => {
   });
   it("allows videos in albums", async () => {
     await expect(setAlbumPhoto("u1", album, { ...photo, kind: "video" }, true)).resolves.toBeUndefined();
+  });
+  it("adds many selected items to an album at once", async () => {
+    const many = [photo, { ...photo, id: "p2" }, { ...photo, id: "p3", kind: "video" as const }];
+    await expect(setAlbumPhotos("u1", album, many, true)).resolves.toBeUndefined();
+  });
+  it("removes many selected items from an album at once", async () => {
+    await expect(setAlbumPhotos("u1", album, [photo, { ...photo, id: "p2" }], false)).resolves.toBeUndefined();
+  });
+  it("rejects a batch containing another user's media", async () => {
+    await expect(setAlbumPhotos("u1", album, [photo, { ...photo, id: "p2", user_id: "u2" }], true)).rejects.toThrow("Only your own media");
   });
 });
