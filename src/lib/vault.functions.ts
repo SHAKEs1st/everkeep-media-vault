@@ -39,11 +39,13 @@ export const changeVaultMedia = createServerFn({ method: "POST" }).middleware([r
       if (deleted.error) throw deleted.error;
       return { ok: true };
     }
+    // "erase" returned early above; only state-changing actions remain here.
+    const action = data.action as "trash" | "restore" | "retain" | "lock" | "unlock";
     const updates = rows.map(row => {
-      const update = data.action === "lock" || data.action === "unlock"
-        ? { locked: data.action === "lock" }
-        : { state: nextMediaState(row.state as "active" | "trash" | "recovery", data.action, !!admin), trashed_at: data.action === "restore" ? null : new Date().toISOString() };
-      if ((data.action === "lock" || data.action === "unlock") && row.state !== "active") throw new Error("Restore this item first.");
+      const update = action === "lock" || action === "unlock"
+        ? { locked: action === "lock" }
+        : { state: nextMediaState(row.state as "active" | "trash" | "recovery", action, !!admin), trashed_at: action === "restore" ? null : new Date().toISOString() };
+      if ((action === "lock" || action === "unlock") && row.state !== "active") throw new Error("Restore this item first.");
       return update;
     });
     const update = updates[0];
