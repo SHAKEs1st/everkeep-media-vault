@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isH3SwallowedErrorBody } from "../server";
+import { isH3SwallowedErrorBody } from "@/lib/server-errors";
 
 describe("published server error response detection", () => {
   it("recognizes the generic published 500 response", () => {

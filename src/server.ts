@@ -3,6 +3,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { isH3SwallowedErrorBody } from "./lib/server-errors";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -35,23 +36,6 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
     status: 500,
     headers: { "content-type": "text/html; charset=utf-8" },
   });
-}
-
-export function isH3SwallowedErrorBody(body: string): boolean {
-  try {
-    const payload = JSON.parse(body) as {
-      error?: unknown;
-      status?: unknown;
-      unhandled?: unknown;
-      message?: unknown;
-    };
-    return (
-      (payload.unhandled === true && payload.message === "HTTPError") ||
-      (payload.error === true && payload.status === 500 && payload.unhandled === true)
-    );
-  } catch {
-    return false;
-  }
 }
 
 export default {
