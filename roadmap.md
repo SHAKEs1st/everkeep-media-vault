@@ -16,3 +16,6 @@
 - [x] Add public-link and in-site sharing with revocation.
 - [x] Add server-enforced locked folder with PIN/password and passkey unlock.
 - [x] Test rules and signed-in workflows.
+
+# Published site recovery
+- [ ] Handle the published server's generic 500 response and expose the original server error in logs.
