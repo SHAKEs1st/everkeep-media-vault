@@ -18,4 +18,4 @@
 - [x] Test rules and signed-in workflows.
 
 # Published site recovery
-- [ ] Handle the published server's generic 500 response and expose the original server error in logs.
+- [x] Recognize the published server's generic 500 response and log the original captured error when available.
