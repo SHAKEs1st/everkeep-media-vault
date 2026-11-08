@@ -15,3 +15,4 @@
 - Route lifecycle, locked-folder and sharing actions through authenticated server functions; keep unlock tokens ephemeral and validate them server-side.
 - Share a Vault navigation and media workspace across library, trash, recovery and locked pages to keep lifecycle controls consistent.
 - Load reflect-metadata from the server entry before passkey server libraries, because their certificate dependencies require it at runtime.
+- Wrap the TanStack server entry in a lazy import and normalize generic 500 responses so production SSR failures are logged and recoverable.
